@@ -1,77 +1,447 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0f0f0f"><title>ZuliTube</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f0f0f">
+<title>ZuliTube</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0f0f0f;color:#f5f5f5;font:15px Arial}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:22px;padding:10px 16px;background:#272727;color:white}button:hover{background:#444}.primary{background:#eee;color:#111;font-weight:bold}.top{min-height:64px;position:sticky;top:0;background:#0f0f0f;display:flex;align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid #292929;z-index:3}.brand{font-size:22px;font-weight:bold;white-space:nowrap}.brand b{color:#ff3333}.search{display:flex;flex:1;max-width:650px;margin:auto}.search input{width:100%;min-width:0;background:#121212;border:1px solid #444;border-radius:22px 0 0 22px;padding:12px;color:white}.search button{border:1px solid #444;border-radius:0 22px 22px 0}.wrap{display:grid;grid-template-columns:190px 1fr;min-height:calc(100vh - 64px)}aside{padding:16px 10px;border-right:1px solid #292929}.nav{display:block;width:100%;text-align:left;background:transparent;margin:3px 0}.nav.active{background:#303030}main{padding:22px;min-width:0}.chips{display:flex;gap:8px;overflow:auto;padding-bottom:20px}.chip{white-space:nowrap}.chip.active{background:#eee;color:#111}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:24px 15px}.video-card{cursor:pointer;min-width:0}.thumb{width:100%;aspect-ratio:16/9;object-fit:cover;background:#292929;border-radius:11px}.video-title{font-weight:bold;margin:8px 0 5px;line-height:1.35}.meta,.small{color:#aaa;font-size:13px}.notice{background:#202020;border:1px solid #444;border-radius:9px;padding:12px;margin-bottom:15px;overflow-wrap:anywhere}.empty{text-align:center;color:#aaa;padding:45px 10px}.hidden{display:none!important}.backdrop{position:fixed;inset:0;background:#000b;z-index:8;display:grid;place-items:center;padding:15px}.modal{background:#1d1d1d;border:1px solid #444;border-radius:14px;padding:20px;width:min(540px,100%);max-height:90vh;overflow:auto}.field{display:block;width:100%;padding:12px;margin:8px 0 14px;background:#101010;border:1px solid #444;border-radius:8px;color:white}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.player{width:100%;max-height:65vh;background:#000;border-radius:10px}.detail{max-width:1000px}.comments{border-top:1px solid #333;margin-top:20px}.comment{padding:9px 0;border-bottom:1px solid #333}.channel-banner{width:100%;height:170px;object-fit:cover;background:#292929;border-radius:12px}.channel-head{display:flex;align-items:center;gap:15px;margin:15px 0 22px;flex-wrap:wrap}.avatar{width:76px;height:76px;border-radius:50%;object-fit:cover;background:#333}.channel-name{font-size:23px;font-weight:bold}.channel-tools{display:flex;gap:8px;flex-wrap:wrap}.preview{width:100%;max-height:220px;object-fit:contain;background:#080808;border-radius:8px;margin:8px 0}.footer{text-align:center;padding:24px;color:#aaa;border-top:1px solid #292929;margin-top:30px}
-@media(max-width:700px){.wrap{grid-template-columns:1fr}aside{display:flex;overflow:auto;padding:7px;border-right:0;border-bottom:1px solid #292929}.nav{width:auto;white-space:nowrap}.top{padding:9px;gap:7px;flex-wrap:wrap}.brand{font-size:18px}main{padding:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 9px}.thumb{border-radius:8px}.video-title{font-size:14px}.channel-banner{height:125px}}
-@media(max-width:360px){.top{gap:5px}.brand{font-size:16px}.top>button{padding:9px 11px}.grid{gap:14px 7px}}
+*{box-sizing:border-box}
+body{margin:0;background:#0f0f0f;color:#f5f5f5;font:15px Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:22px;padding:10px 16px;background:#272727;color:white}
+button:hover{background:#444}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:#eee;color:#111;font-weight:bold}
+.top{min-height:64px;position:sticky;top:0;background:#0f0f0f;display:flex;align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid #292929;z-index:3}
+.brand{font-size:22px;font-weight:bold;white-space:nowrap}
+.brand b{color:#ff3333}
+.search{display:flex;flex:1;max-width:650px;margin:auto}
+.search input{width:100%;min-width:0;background:#121212;border:1px solid #444;border-radius:22px 0 0 22px;padding:12px;color:white}
+.search button{border:1px solid #444;border-radius:0 22px 22px 0}
+.wrap{display:grid;grid-template-columns:190px 1fr;min-height:calc(100vh - 64px)}
+aside{padding:16px 10px;border-right:1px solid #292929}
+.nav{display:block;width:100%;text-align:left;background:transparent;margin:3px 0}
+.nav.active{background:#303030}
+main{padding:22px;min-width:0}
+.chips{display:flex;gap:8px;overflow:auto;padding-bottom:20px}
+.chip{white-space:nowrap}
+.chip.active{background:#eee;color:#111}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:24px 15px}
+.video-card{cursor:pointer;min-width:0}
+.thumb{width:100%;aspect-ratio:16/9;object-fit:cover;background:#292929;border-radius:11px}
+.video-title{font-weight:bold;margin:8px 0 5px;line-height:1.35}
+.meta,.small{color:#aaa;font-size:13px}
+.notice{background:#202020;border:1px solid #444;border-radius:9px;padding:12px;margin-bottom:15px;overflow-wrap:anywhere}
+.empty{text-align:center;color:#aaa;padding:45px 10px}
+.hidden{display:none!important}
+.backdrop{position:fixed;inset:0;background:#000b;z-index:8;display:grid;place-items:center;padding:15px}
+.modal{background:#1d1d1d;border:1px solid #444;border-radius:14px;padding:20px;width:min(540px,100%);max-height:90vh;overflow:auto}
+.field{display:block;width:100%;padding:12px;margin:8px 0 14px;background:#101010;border:1px solid #444;border-radius:8px;color:white}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.player{width:100%;max-height:65vh;background:#000;border-radius:10px}
+.detail{max-width:1000px}
+.comments{border-top:1px solid #333;margin-top:20px}
+.comment{padding:9px 0;border-bottom:1px solid #333}
+.channel-banner{width:100%;height:170px;object-fit:cover;background:#292929;border-radius:12px}
+.channel-head{display:flex;align-items:center;gap:15px;margin:15px 0 22px;flex-wrap:wrap}
+.avatar{width:76px;height:76px;border-radius:50%;object-fit:cover;background:#333}
+.channel-name{font-size:23px;font-weight:bold}
+.channel-tools{display:flex;gap:8px;flex-wrap:wrap}
+.preview{width:100%;max-height:220px;object-fit:contain;background:#080808;border-radius:8px;margin:8px 0}
+.footer{text-align:center;padding:24px;color:#aaa;border-top:1px solid #292929;margin-top:30px}
+@media(max-width:700px){
+ .wrap{grid-template-columns:1fr}
+ aside{display:flex;overflow:auto;padding:7px;border-right:0;border-bottom:1px solid #292929}
+ .nav{width:auto;white-space:nowrap}
+ .top{padding:9px;gap:7px;flex-wrap:wrap}
+ .brand{font-size:18px}
+ main{padding:12px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 9px}
+ .thumb{border-radius:8px}
+ .video-title{font-size:14px}
+ .channel-banner{height:125px}
+}
+@media(max-width:360px){
+ .top{gap:5px}
+ .brand{font-size:16px}
+ .top>button{padding:9px 11px}
+ .grid{gap:14px 7px}
+}
 </style>
 </head>
 <body>
 <header class="top">
  <div class="brand">▶ <b>Zuli</b>Tube</div>
  <form class="search" id="searchForm"><input id="searchInput" placeholder="Search videos"><button aria-label="Search">⌕</button></form>
- <button id="channelBtn">My channel</button><button id="uploadBtn">＋ Upload</button><button id="authBtn" class="primary">Sign in</button>
+ <button id="channelBtn" disabled>My channel</button>
+ <button id="uploadBtn" disabled>＋ Upload</button>
+ <button id="authBtn" class="primary">Sign in</button>
 </header>
+
 <div class="wrap">
  <aside>
-  <button class="nav active" data-cat="All">⌂ Home</button><button class="nav" data-cat="Music">♫ Music</button><button class="nav" data-cat="Gaming">▣ Gaming</button><button class="nav" data-cat="Education">▤ Education</button><button class="nav" data-cat="Lifestyle">✦ Lifestyle</button>
+  <button class="nav active" data-cat="All">⌂ Home</button>
+  <button class="nav" data-cat="Music">♫ Music</button>
+  <button class="nav" data-cat="Gaming">▣ Gaming</button>
+  <button class="nav" data-cat="Education">▤ Education</button>
+  <button class="nav" data-cat="Lifestyle">✦ Lifestyle</button>
  </aside>
  <main>
   <div id="notice" class="notice">Connecting to ZuliTube…</div>
-  <div id="chips" class="chips"><button class="chip active" data-cat="All">All</button><button class="chip" data-cat="Music">Music</button><button class="chip" data-cat="Gaming">Gaming</button><button class="chip" data-cat="Education">Education</button><button class="chip" data-cat="Lifestyle">Lifestyle</button><button class="chip" data-cat="News">News</button><button class="chip" data-cat="Sports">Sports</button><button class="chip" data-cat="Technology">Technology</button></div>
+  <div id="chips" class="chips">
+   <button class="chip active" data-cat="All">All</button>
+   <button class="chip" data-cat="Music">Music</button>
+   <button class="chip" data-cat="Gaming">Gaming</button>
+   <button class="chip" data-cat="Education">Education</button>
+   <button class="chip" data-cat="Lifestyle">Lifestyle</button>
+   <button class="chip" data-cat="News">News</button>
+   <button class="chip" data-cat="Sports">Sports</button>
+   <button class="chip" data-cat="Technology">Technology</button>
+  </div>
   <section id="feed" class="grid"><div class="empty">Loading ZuliTube…</div></section>
   <section id="watch" class="detail hidden"></section>
   <section id="channelPage" class="hidden"></section>
  </main>
 </div>
-<div id="authModal" class="backdrop hidden"><div class="modal"><div class="row"><h2>Sign in / Register</h2><button id="closeAuth">✕</button></div><form id="authForm"><label>Email<input id="email" class="field" type="email" autocomplete="email" required></label><label>Password<input id="password" class="field" type="password" autocomplete="current-password" minlength="6" required></label><div class="row"><button class="primary">Sign in</button><button type="button" id="signup">Create account</button></div></form><p id="authMsg" class="small"></p></div></div>
-<div id="uploadModal" class="backdrop hidden"><div class="modal"><div class="row"><h2>Upload video</h2><button id="closeUpload">✕</button></div><form id="uploadForm">
-<label>Video file (MP4/WebM/MOV, max 50 MB)<input id="file" class="field" type="file" accept="video/mp4,video/webm,video/quicktime" required></label>
-<video id="videoPreview" class="preview hidden" controls muted playsinline></video>
-<label>Title<input id="title" class="field" maxlength="150" required></label><label>Description<textarea id="description" class="field"></textarea></label>
-<label>Category<select id="category" class="field"><option>Lifestyle</option><option>Music</option><option>Gaming</option><option>Education</option><option>News</option><option>Sports</option><option>Technology</option></select></label>
-<p class="small">A thumbnail is automatically captured from your video. You can preview it before publishing.</p><img id="thumbPreview" class="preview hidden" alt="Thumbnail preview">
-<button class="primary">Publish video</button><p id="uploadMsg" class="small"></p>
-</form></div></div>
-<div id="channelModal" class="backdrop hidden"><div class="modal"><div class="row"><h2>Create / Edit channel</h2><button id="closeChannel">✕</button></div><form id="channelForm">
-<label>Channel name<input id="channelName" class="field" maxlength="70" required></label><label>@Handle<input id="channelHandle" class="field" maxlength="30" placeholder="yourhandle" required></label><label>Description<textarea id="channelDescription" class="field" maxlength="1000"></textarea></label>
-<label>Channel photo<input id="channelAvatar" class="field" type="file" accept="image/*"></label><label>Channel banner<input id="channelBanner" class="field" type="file" accept="image/*"></label>
-<button class="primary">Save channel</button><p id="channelMsg" class="small"></p>
-</form></div></div>
-<footer class="footer"><p>Created &amp; Developed by <strong>ZULKARNANE SAJAD</strong></p><p>© 2026 ZuliTube. All Rights Reserved.</p></footer>
+
+<div id="authModal" class="backdrop hidden">
+ <div class="modal">
+  <div class="row"><h2>Sign in / Register</h2><button type="button" id="closeAuth">✕</button></div>
+  <form id="authForm">
+   <label>Email<input id="email" class="field" type="email" autocomplete="email" required></label>
+   <label>Password<input id="password" class="field" type="password" autocomplete="current-password" minlength="6" required></label>
+   <div class="row"><button class="primary" type="submit">Sign in</button><button type="button" id="signup">Create account</button></div>
+  </form>
+  <p id="authMsg" class="small"></p>
+ </div>
+</div>
+
+<div id="uploadModal" class="backdrop hidden">
+ <div class="modal">
+  <div class="row"><h2>Upload video</h2><button type="button" id="closeUpload">✕</button></div>
+  <form id="uploadForm">
+   <label>Video file (MP4/WebM/MOV, max 50 MB)<input id="file" class="field" type="file" accept="video/mp4,video/webm,video/quicktime" required></label>
+   <video id="videoPreview" class="preview hidden" controls muted playsinline></video>
+   <label>Title<input id="title" class="field" maxlength="150" required></label>
+   <label>Description<textarea id="description" class="field"></textarea></label>
+   <label>Category<select id="category" class="field"><option>Lifestyle</option><option>Music</option><option>Gaming</option><option>Education</option><option>News</option><option>Sports</option><option>Technology</option></select></label>
+   <p class="small">A thumbnail is captured automatically. Preview it before publishing.</p>
+   <img id="thumbPreview" class="preview hidden" alt="Thumbnail preview">
+   <button class="primary" type="submit">Publish video</button>
+   <p id="uploadMsg" class="small"></p>
+  </form>
+ </div>
+</div>
+
+<div id="channelModal" class="backdrop hidden">
+ <div class="modal">
+  <div class="row"><h2>Create / Edit channel</h2><button type="button" id="closeChannel">✕</button></div>
+  <form id="channelForm">
+   <label>Channel name<input id="channelName" class="field" maxlength="70" required></label>
+   <label>@Handle<input id="channelHandle" class="field" maxlength="30" placeholder="yourhandle" required></label>
+   <label>Description<textarea id="channelDescription" class="field" maxlength="1000"></textarea></label>
+   <label>Channel photo<input id="channelAvatar" class="field" type="file" accept="image/*"></label>
+   <label>Channel banner<input id="channelBanner" class="field" type="file" accept="image/*"></label>
+   <button class="primary" type="submit">Save channel</button>
+   <p id="channelMsg" class="small"></p>
+  </form>
+ </div>
+</div>
+
+<footer class="footer">
+ <p>Created &amp; Developed by <strong>ZULKARNANE SAJAD</strong></p>
+ <p>© 2026 ZuliTube. All Rights Reserved.</p>
+</footer>
+
 <script>
-const SUPABASE_URL="https://dzcecfbhijgevpqddqfw.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY="sb_publishable_lOavxESXGiHHeawfYEu3iA_1Njmjo1p";
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-const $=id=>document.getElementById(id);
-let user=null,cat="All",term="",currentChannel=null,thumbBlob=null,videoObjectUrl=null;
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function say(t){$("notice").textContent=t}
-function show(id,v){$(id).classList.toggle("hidden",!v)}
-function setUser(u){user=u;$("authBtn").textContent=u?"Sign out":"Sign in";$("uploadBtn").disabled=!u;$("channelBtn").disabled=!u}
-function errText(e){return e?.message||String(e||"Unknown error")}
-function page(which){$("feed").classList.toggle("hidden",which!=="feed");$("watch").classList.toggle("hidden",which!=="watch");$("channelPage").classList.toggle("hidden",which!=="channel");$("chips").classList.toggle("hidden",which!=="feed")}
-async function init(){try{const {data,error}=await sb.auth.getSession();if(error)throw error;setUser(data.session?.user||null);sb.auth.onAuthStateChange((event,session)=>{setUser(session?.user||null);if(event==="SIGNED_IN")say("Signed in successfully.");if(event==="SIGNED_OUT"){say("You are signed out.");load()}});say("Connected. Browse videos or sign in to upload and create a channel.");await load()}catch(e){say("Supabase initialization: "+errText(e))}}
-async function load(){page("feed");$("feed").innerHTML='<div class="empty">Loading videos…</div>';let q=sb.from("videos").select("id,title,description,video_url,thumbnail_url,category,views,created_at,user_id,channel_id").eq("visibility","public").order("created_at",{ascending:false}).limit(60);if(cat!=="All")q=q.eq("category",cat);if(term)q=q.ilike("title",`%${term}%`);let {data,error}=await q;if(error){$("feed").innerHTML='<div class="empty">Video feed unavailable. Check videos table and public read policy.</div>';say("Feed error: "+error.message);return}if(!data?.length){$("feed").innerHTML='<div class="empty">No public videos yet. Sign in and upload the first one.</div>';return}
-let ids=[...new Set(data.map(v=>v.channel_id).filter(Boolean))],channels={};if(ids.length){let cr=await sb.from("channels").select("id,channel_name,handle,avatar_url").in("id",ids);(cr.data||[]).forEach(c=>channels[c.id]=c)}
-$("feed").innerHTML=data.map(v=>{let c=channels[v.channel_id];return `<article class="video-card" data-id="${esc(v.id)}"><img class="thumb" src="${esc(v.thumbnail_url||"")}" alt="Video thumbnail" onerror="this.style.background='#292929'"><div class="video-title">${esc(v.title)}</div><div class="meta">${Number(v.views||0).toLocaleString()} views · ${esc(v.category||"")}</div>${c?`<div class="meta">${esc(c.channel_name)} · @${esc(c.handle)}</div>`:""}</article>`}).join("");document.querySelectorAll(".video-card").forEach(el=>el.onclick=()=>watch(el.dataset.id))}
-async function watch(id){let {data:v,error}=await sb.from("videos").select("*").eq("id",id).eq("visibility","public").single();if(error){say("Video error: "+error.message);return}page("watch");let channel=v.channel_id?await getChannel(v.channel_id):null;$("watch").innerHTML=`<video class="player" controls playsinline poster="${esc(v.thumbnail_url||"")}" src="${esc(v.video_url)}"></video><h2>${esc(v.title)}</h2><p class="meta">${Number(v.views||0).toLocaleString()} views · ${esc(v.category||"")}</p>${channel?`<div class="row"><img class="avatar" style="width:48px;height:48px" src="${esc(channel.avatar_url||"")}" onerror="this.style.display='none'"><div><b>${esc(channel.channel_name)}</b><div class="meta">@${esc(channel.handle)}</div></div><button id="openVideoChannel">View channel</button></div>`:""}<div class="row" style="margin:12px 0"><button id="like">♡ Like</button><button id="share">↗ Share video</button></div><p>${esc(v.description)}</p><div class="comments"><h3>Comments</h3><form id="commentForm"><textarea id="commentText" class="field" required maxlength="2000" placeholder="Add a comment"></textarea><button class="primary">Comment</button></form><div id="commentList"></div></div>`;$("like").onclick=()=>like(id);$("share").onclick=()=>shareUrl(location.href.split("#")[0]+"#video="+encodeURIComponent(id),"Video link copied.");if(channel)$("openVideoChannel").onclick=()=>showChannel(channel.id);$("commentForm").onsubmit=async e=>{e.preventDefault();if(!user){say("Sign in to comment.");show("authModal",true);return}let body=$("commentText").value.trim();if(!body)return;let r=await sb.from("comments").insert({video_id:id,user_id:user.id,body});if(r.error)say("Comment error: "+r.error.message);else{$("commentText").value="";await comments(id)}};await comments(id);sb.from("videos").update({views:(v.views||0)+1}).eq("id",id).then(()=>{});history.replaceState(null,"",location.pathname+location.search+"#video="+encodeURIComponent(id))}
-async function comments(id){let {data,error}=await sb.from("comments").select("body,created_at").eq("video_id",id).order("created_at",{ascending:false}).limit(80);$("commentList").innerHTML=error?"Comments unavailable (check RLS policies).":(!data?.length?'<p class="small">No comments yet.</p>':data.map(c=>`<div class="comment">${esc(c.body)}<div class="small">${new Date(c.created_at).toLocaleString()}</div></div>`).join(""))}
-async function like(id){if(!user){say("Sign in to like videos.");show("authModal",true);return}let {data,error}=await sb.from("likes").select("id").eq("video_id",id).eq("user_id",user.id).maybeSingle();if(error){say("Like error: "+error.message);return}let r=data?await sb.from("likes").delete().eq("id",data.id):await sb.from("likes").insert({video_id:id,user_id:user.id});say(r.error?"Like error: "+r.error.message:(data?"Like removed.":"Liked!"))}
-async function getChannel(id){let {data,error}=await sb.from("channels").select("*").eq("id",id).maybeSingle();return error?null:data}
-async function myChannel(){if(!user){show("authModal",true);return}let {data,error}=await sb.from("channels").select("*").eq("user_id",user.id).maybeSingle();if(error){say("Channel error: "+error.message);return}if(!data){$("channelForm").reset();$("channelMsg").textContent="Create your channel details.";show("channelModal",true);return}fillChannelForm(data);showChannel(data.id)}
-function fillChannelForm(c){$("channelName").value=c.channel_name||"";$("channelHandle").value=c.handle||"";$("channelDescription").value=c.description||""}
-async function showChannel(id){let c=await getChannel(id);if(!c){say("Channel not found.");return}currentChannel=c;page("channel");let [subs,own]=await Promise.all([sb.from("subscriptions").select("subscriber_id",{count:"exact",head:true}).eq("channel_id",id),user?sb.from("subscriptions").select("channel_id,notifications_enabled").eq("channel_id",id).eq("subscriber_id",user.id).maybeSingle():Promise.resolve({data:null})]);let isOwn=user&&c.user_id===user.id,subscribed=!!own.data;let vids=await sb.from("videos").select("id,title,thumbnail_url,views,category").eq("channel_id",id).eq("visibility","public").order("created_at",{ascending:false});$("channelPage").innerHTML=`<img class="channel-banner" src="${esc(c.banner_url||"")}" alt="Channel banner" onerror="this.style.background='#292929'"><div class="channel-head"><img class="avatar" src="${esc(c.avatar_url||"")}" alt="Channel photo" onerror="this.style.background='#333'"><div style="flex:1;min-width:170px"><div class="channel-name">${esc(c.channel_name)}</div><div class="meta">@${esc(c.handle)} · ${(subs.count||0).toLocaleString()} subscribers</div><p class="small">${esc(c.description||"")}</p></div><div class="channel-tools">${isOwn?'<button id="editChannel">Edit channel</button>':`<button id="subscribeBtn" class="primary">${subscribed?"Subscribed":"Subscribe"}</button>${subscribed?`<button id="bellBtn">${own.data.notifications_enabled?"🔔":"🔕"}</button>`:""}`}<button id="shareChannel">↗ Share channel</button></div></div><h3>Videos</h3><div id="channelVideos" class="grid"></div>`;if(isOwn)$("editChannel").onclick=()=>{fillChannelForm(c);show("channelModal",true)};else $("subscribeBtn").onclick=()=>toggleSubscribe(c.id,subscribed);if(subscribed&&!isOwn)$("bellBtn").onclick=()=>toggleBell(c.id,!!own.data.notifications_enabled);$("shareChannel").onclick=()=>shareUrl(location.href.split("#")[0]+"#channel="+encodeURIComponent(c.id),"Channel link copied.");$("channelVideos").innerHTML=vids.error?'<div class="empty">Could not load channel videos.</div>':(!vids.data?.length?'<div class="empty">No videos uploaded yet.</div>':vids.data.map(v=>`<article class="video-card" data-id="${esc(v.id)}"><img class="thumb" src="${esc(v.thumbnail_url||"")}" alt="Thumbnail"><div class="video-title">${esc(v.title)}</div><div class="meta">${Number(v.views||0).toLocaleString()} views</div></article>`).join(""));$("channelVideos").querySelectorAll(".video-card").forEach(el=>el.onclick=()=>watch(el.dataset.id));history.replaceState(null,"",location.pathname+location.search+"#channel="+encodeURIComponent(id))}
-async function toggleSubscribe(id,was){if(!user){show("authModal",true);return}let r=was?await sb.from("subscriptions").delete().eq("subscriber_id",user.id).eq("channel_id",id):await sb.from("subscriptions").insert({subscriber_id:user.id,channel_id:id,notifications_enabled:true});if(r.error){say("Subscription error: "+r.error.message);return}showChannel(id)}
-async function toggleBell(id,enabled){let r=await sb.from("subscriptions").update({notifications_enabled:!enabled}).eq("subscriber_id",user.id).eq("channel_id",id);if(r.error)say("Notification setting error: "+r.error.message);else showChannel(id)}
-async function shareUrl(url,message){try{if(navigator.share)await navigator.share({title:"ZuliTube",url});else{await navigator.clipboard.writeText(url);say(message)}}catch(e){if(e.name!=="AbortError"){prompt("Copy this link:",url)}}}
-function captureThumbnail(file){return new Promise((resolve,reject)=>{let url=URL.createObjectURL(file),v=document.createElement("video");v.preload="metadata";v.muted=true;v.playsInline=true;v.onloadedmetadata=()=>{v.currentTime=Math.min(1,Math.max(0,(v.duration||1)*.1))};v.onseeked=()=>{try{let canvas=document.createElement("canvas");canvas.width=640;canvas.height=360;let ctx=canvas.getContext("2d");let scale=Math.max(640/v.videoWidth,360/v.videoHeight),w=v.videoWidth*scale,h=v.videoHeight*scale;ctx.drawImage(v,(640-w)/2,(360-h)/2,w,h);canvas.toBlob(b=>{URL.revokeObjectURL(url);b?resolve(b):reject(new Error("Could not create thumbnail"))},"image/jpeg",.82)}catch(e){URL.revokeObjectURL(url);reject(e)}};v.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Could not read video for thumbnail"))};v.src=url})}
-async function uploadAsset(file,folder){let path=`${user.id}/${folder}-${crypto.randomUUID()}.${file.type==="image/png"?"png":file.type==="image/webp"?"webp":file.type==="image/jpeg"?"jpg":"jpg"}`;let r=await sb.storage.from("videos").upload(path,file,{contentType:file.type||"image/jpeg",upsert:false});if(r.error)throw r.error;return sb.storage.from("videos").getPublicUrl(path).data.publicUrl}
-$("authBtn").onclick=async()=>{if(user){if(confirm("Sign out of ZuliTube?")){let {error}=await sb.auth.signOut();if(error)say(error.message)}}else show("authModal",true)};
-$("closeAuth").onclick=()=>show("authModal",false);$("closeUpload").onclick=()=>show("uploadModal",false);$("closeChannel").onclick=()=>show("channelModal",false);
-$("authForm").onsubmit=async e=>{e.preventDefault();$("authMsg").textContent="Signing in…";let {data,error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("authMsg").textContent=error?error.message:"Signed in.";if(!error){setUser(data.user);show("authModal",false)}};
-$("signup").onclick=async()=>{let email=$("email").value.trim(),password=$("password").value;if(!email||password.length<6){$("authMsg").textContent="Enter a valid email and password of at least 6 characters.";return}$("authMsg").textContent="Creating account…";let {data,error}=await sb.auth.signUp({email,password});$("authMsg").textContent=error?error.message:(data.session?"Account created and signed in.":"Account created. Check yo
+"use strict";
+
+const SUPABASE_URL = "https://dzcecfbhijgevpqddqfw.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_lOavxESXGiHHeawfYEu3iA_1Njmjo1p";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const $ = id => document.getElementById(id);
+
+let user = null;
+let cat = "All";
+let term = "";
+let currentChannel = null;
+let thumbBlob = null;
+let thumbPreviewUrl = null;
+let videoObjectUrl = null;
+
+const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
+ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+}[ch]));
+
+function say(message){ $("notice").textContent = message; }
+function show(id, visible){ $(id).classList.toggle("hidden", !visible); }
+function errText(error){ return error?.message || String(error || "Unknown error"); }
+
+function setUser(nextUser){
+ user = nextUser;
+ $("authBtn").textContent = user ? "Sign out" : "Sign in";
+ $("uploadBtn").disabled = !user;
+ $("channelBtn").disabled = !user;
+}
+
+function setPage(which){
+ $("feed").classList.toggle("hidden", which !== "feed");
+ $("watch").classList.toggle("hidden", which !== "watch");
+ $("channelPage").classList.toggle("hidden", which !== "channel");
+ $("chips").classList.toggle("hidden", which !== "feed");
+}
+
+async function init(){
+ try{
+  const {data,error} = await sb.auth.getSession();
+  if(error) throw error;
+  setUser(data.session?.user || null);
+  sb.auth.onAuthStateChange((event,session)=>{
+   setUser(session?.user || null);
+   if(event === "SIGNED_IN") say("Signed in successfully.");
+   if(event === "SIGNED_OUT"){ say("You are signed out."); loadVideos(); }
+  });
+  say("Connected. Browse videos or sign in to upload and create a channel.");
+  await loadVideos();
+  openHash();
+ }catch(error){
+  say("Supabase initialization: " + errText(error));
+ }
+}
+
+async function loadVideos(){
+ setPage("feed");
+ $("feed").innerHTML = '<div class="empty">Loading videos…</div>';
+ let query = sb.from("videos")
+  .select("id,title,description,video_url,thumbnail_url,category,views,created_at,user_id,channel_id")
+  .eq("visibility","public")
+  .order("created_at",{ascending:false})
+  .limit(60);
+
+ if(cat !== "All") query = query.eq("category",cat);
+ if(term) query = query.ilike("title",`%${term}%`);
+
+ const {data,error} = await query;
+ if(error){
+  $("feed").innerHTML = '<div class="empty">Video feed unavailable. Check the videos table and its public read policy.</div>';
+  say("Feed error: " + error.message);
+  return;
+ }
+ if(!data?.length){
+  $("feed").innerHTML = '<div class="empty">No public videos yet. Sign in and upload the first one.</div>';
+  return;
+ }
+
+ const channelIds = [...new Set(data.map(v=>v.channel_id).filter(Boolean))];
+ const channelMap = {};
+ if(channelIds.length){
+  const result = await sb.from("channels").select("id,channel_name,handle,avatar_url").in("id",channelIds);
+  (result.data || []).forEach(ch=>channelMap[ch.id]=ch);
+ }
+
+ $("feed").innerHTML = data.map(video=>{
+  const ch = channelMap[video.channel_id];
+  const fallback = "https://placehold.co/640x360/292929/ffffff?text=ZuliTube";
+  return `<article class="video-card" data-id="${esc(video.id)}">
+   <img class="thumb" src="${esc(video.thumbnail_url || fallback)}" alt="Video thumbnail">
+   <div class="video-title">${esc(video.title)}</div>
+   <div class="meta">${Number(video.views||0).toLocaleString()} views · ${esc(video.category||"")}</div>
+   ${ch ? `<div class="meta">${esc(ch.channel_name)} · @${esc(ch.handle)}</div>` : ""}
+  </article>`;
+ }).join("");
+
+ $("feed").querySelectorAll(".video-card").forEach(card=>{
+  card.addEventListener("click",()=>watchVideo(card.dataset.id));
+ });
+}
+
+async function watchVideo(id){
+ const {data:video,error} = await sb.from("videos")
+  .select("*").eq("id",id).eq("visibility","public").single();
+ if(error){ say("Video error: " + error.message); return; }
+
+ setPage("watch");
+ const channel = video.channel_id ? await getChannel(video.channel_id) : null;
+ $("watch").innerHTML = `
+  <video class="player" controls playsinline poster="${esc(video.thumbnail_url||"")}" src="${esc(video.video_url)}"></video>
+  <h2>${esc(video.title)}</h2>
+  <p class="meta">${Number(video.views||0).toLocaleString()} views · ${esc(video.category||"")}</p>
+  ${channel ? `<div class="row">
+   <img class="avatar" style="width:48px;height:48px" src="${esc(channel.avatar_url||"")}" alt="Channel photo">
+   <div><b>${esc(channel.channel_name)}</b><div class="meta">@${esc(channel.handle)}</div></div>
+   <button id="openVideoChannel">View channel</button>
+  </div>` : ""}
+  <div class="row" style="margin:12px 0">
+   <button id="likeBtn">♡ Like</button><button id="shareVideoBtn">↗ Share video</button>
+  </div>
+  <p>${esc(video.description||"")}</p>
+  <div class="comments">
+   <h3>Comments</h3>
+   <form id="commentForm">
+    <textarea id="commentText" class="field" required maxlength="2000" placeholder="Add a comment"></textarea>
+    <button class="primary">Comment</button>
+   </form>
+   <div id="commentList"></div>
+  </div>`;
+
+ $("likeBtn").onclick = ()=>likeVideo(id);
+ $("shareVideoBtn").onclick = ()=>shareUrl(location.href.split("#")[0]+"#video="+encodeURIComponent(id),"Video link copied.");
+ if(channel) $("openVideoChannel").onclick = ()=>showChannel(channel.id);
+
+ $("commentForm").onsubmit = async event=>{
+  event.preventDefault();
+  if(!user){ say("Sign in to comment."); show("authModal",true); return; }
+  const body = $("commentText").value.trim();
+  if(!body) return;
+  const result = await sb.from("comments").insert({video_id:id,user_id:user.id,body});
+  if(result.error) say("Comment error: " + result.error.message);
+  else{ $("commentText").value=""; await loadComments(id); }
+ };
+
+ await loadComments(id);
+ const nextViews = Number(video.views||0)+1;
+ await sb.from("videos").update({views:nextViews}).eq("id",id);
+ history.replaceState(null,"",location.pathname+location.search+"#video="+encodeURIComponent(id));
+}
+
+async function loadComments(id){
+ const {data,error} = await sb.from("comments")
+  .select("body,created_at").eq("video_id",id)
+  .order("created_at",{ascending:false}).limit(80);
+ $("commentList").innerHTML = error
+  ? "Comments unavailable (check comments table policies)."
+  : (!data?.length ? '<p class="small">No comments yet.</p>' :
+    data.map(c=>`<div class="comment">${esc(c.body)}<div class="small">${new Date(c.created_at).toLocaleString()}</div></div>`).join(""));
+}
+
+async function likeVideo(id){
+ if(!user){ say("Sign in to like videos."); show("authModal",true); return; }
+ const {data,error} = await sb.from("likes").select("id")
+  .eq("video_id",id).eq("user_id",user.id).maybeSingle();
+ if(error){ say("Like error: "+error.message); return; }
+ const result = data
+  ? await sb.from("likes").delete().eq("id",data.id)
+  : await sb.from("likes").insert({video_id:id,user_id:user.id});
+ say(result.error ? "Like error: "+result.error.message : (data ? "Like removed." : "Liked!"));
+}
+
+async function getChannel(id){
+ const {data,error} = await sb.from("channels").select("*").eq("id",id).maybeSingle();
+ if(error){ say("Channel error: "+error.message); return null; }
+ return data;
+}
+
+async function myChannel(){
+ if(!user){ show("authModal",true); return; }
+ const {data,error} = await sb.from("channels").select("*").eq("user_id",user.id).maybeSingle();
+ if(error){ say("Channel error: "+error.message); return; }
+ if(!data){
+  $("channelForm").reset();
+  $("channelMsg").textContent = "Create your channel details.";
+  show("channelModal",true);
+  return;
+ }
+ fillChannelForm(data);
+ await showChannel(data.id);
+}
+
+function fillChannelForm(channel){
+ $("channelName").value = channel.channel_name || "";
+ $("channelHandle").value = channel.handle || "";
+ $("channelDescription").value = channel.description || "";
+}
+
+async function showChannel(id){
+ const channel = await getChannel(id);
+ if(!channel){ say("Channel not found."); return; }
+ currentChannel = channel;
+ setPage("channel");
+
+ const [subs,own] = await Promise.all([
+  sb.from("subscriptions").select("subscriber_id",{count:"exact",head:true}).eq("channel_id",id),
+  user
+   ? sb.from("subscriptions").select("channel_id,notifications_enabled").eq("channel_id",id).eq("subscriber_id",user.id).maybeSingle()
+   : Promise.resolve({data:null,error:null})
+ ]);
+
+ const isOwn = !!user && channel.user_id === user.id;
+ const subscribed = !!own.data;
+ const videos = await sb.from("videos")
+  .select("id,title,thumbnail_url,views,category")
+  .eq("channel_id",id).eq("visibility","public")
+  .order("created_at",{ascending:false});
+
+ $("channelPage").innerHTML = `
+  <img class="channel-banner" src="${esc(channel.banner_url||"")}" alt="Channel banner">
+  <div class="channel-head">
+   <img class="avatar" src="${esc(channel.avatar_url||"")}" alt="Channel photo">
+   <div style="flex:1;min-width:170px">
+    <div class="channel-name">${esc(channel.channel_name)}</div>
+    <div class="meta">@${esc(channel.handle)} · ${Number(subs.count||0).toLocaleString()} subscribers</div>
+    <p class="small">${esc(channel.description||"")}</p>
+   </div>
+   <div class="channel-tools">
+    ${isOwn ? '<button id="editChannelBtn">Edit channel</button>' :
+      `<button id="subscribeBtn" class="primary">${subscribed?"Subscribed":"Subscribe"}</button>
+       ${subscribed?`<button id="bellBtn">${own.data.notifications_enabled?"🔔":"🔕"}</button>`:""}`}
+    <button id="shareChannelBtn">↗ Share channel</button>
+   </div>
+  </div>
+  <h3>Videos</h3>
+  <div id="channelVideos" class="grid"></div>`;
+
+ if(isOwn){
+  $("editChannelBtn").onclick = ()=>{ fillChannelForm(channel); show("channelModal",true); };
+ }else{
+  $("subscribeBtn").onclick = ()=>toggleSubscribe(channel.id,subscribed);
+  if(subscribed) $("bellBtn").onclick = ()=>toggleBell(channel.id,!!own.data.notifications_enabled);
+ }
+
+ $("shareChannelBtn").onclick = ()=>shareUrl(location.href.split("#")[0]+"#channel="+encodeURIComponent(id),"Channel link copied.");
+
+ $("channelVideos").innerHTML = videos.error
+  ? '<div class="empty">Could not load channel videos.</div>'
+  : (!videos.data?.length ? '<div class="empty">No videos uploaded yet.</div>' :
+   videos.data.map(v=>`<article class="video-card" data-id="${esc(v.id)}">
+    <img class="thumb" src="${esc(v.thumbnail_url||"")}" alt="Video thumbnail">
+    <div class="video-title">${esc(v.title)}</div>
+    <div class="meta">${Number(v.views||0).toLocaleString()} views</div>
+   </article>`).join(""));
+
+ $("channelVideos").querySelectorAll(".video-card").forEach(card=>{
+  card.addEventListener("click",()=>watchVideo(card.dataset.id));
+ });
+ history.replaceState(null,"",location.pathname+location.search+"#channel="+encodeURIComponent(id));
+}
+
+async function toggleSubscribe(channelId,isSubscribed){
+ if(!user){ show("authModal",true); return; }
+ const result = isSubscribed
+  ? await sb.from("subscriptions").delete().eq("subscriber_id",user.id).eq("channel_id",channelId)
+  : await sb.from("subscriptions").insert({subscriber_id:user.id,channel_id:channelId,notifications_enabled:true});
+ if(result.error){ say("Subscription error: "+result.error.message); return; }
+ await showChannel(channelId);
+}
+
+async function toggleBell(channelId,enabled){
+ const result = await sb.from("subscriptions").update({notifications_enabled:!enabled})
+  .eq("subscriber_id",user.id).eq("channel_id",channelId);
+ if(result.error) say("Notification setting error: "+result.error.message);
+ else await showChannel(channelId);
+}
+
+async function shareUrl(url,message){
+ try{
+  if(navigator.share) await navigator.share({title:"ZuliTube",url});
+  else if(navigator.clipboard?.writeText){ await navigator.clipboard.writeText(url); say(message); }
+  else prompt("Copy this link:",url);
+ }catch(error){
+  if(error.name!=="AbortError") prompt("Copy this link:",url);
+ }
+}
+
+function captureThumbnail(file){
+ return new Promise((resolve,reject)=>{
+  const 
