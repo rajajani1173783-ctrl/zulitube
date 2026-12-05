@@ -35,23 +35,13 @@ $("uploadBtn").onclick=()=>{if(!user){show("authModal",true);say("Sign in before
 $("uploadForm").onsubmit=async e=>{e.preventDefault();if(!user){$("uploadMsg").textContent="Please sign in first.";return}let f=$("file").files[0];if(!f)return;if(f.size>50*1024*1024){$("uploadMsg").textContent="File exceeds 50 MB.";return}if(!["video/mp4","video/webm","video/quicktime"].includes(f.type)){$("uploadMsg").textContent="Use MP4, WebM or MOV.";return}$("uploadMsg").textContent="Uploading…";let path=`${user.id}/${crypto.randomUUID()}-${f.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;try{let up=await sb.storage.from("videos").upload(path,f,{contentType:f.type});if(up.error)throw up.error;let url=sb.storage.from("videos").getPublicUrl(path).data.publicUrl;let r=await sb.from("videos").insert({user_id:user.id,title:$("title").value.trim(),description:$("description").value.trim(),video_url:url,category:$("category").value,visibility:"public"});if(r.error)throw r.error;$("uploadMsg").textContent="Published!";$("uploadForm").reset();setTimeout(()=>{show("uploadModal",false);load();say("Your video is published.")},700)}catch(e){$("uploadMsg").textContent="Upload failed: "+errText(e)}};
 $("searchForm").onsubmit=e=>{e.preventDefault();term=$("searchInput").value.trim();load()};document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;document.querySelectorAll("[data-cat]").forEach(x=>x.classList.toggle("active",x.dataset.cat===cat));load()});
 function openHash(){let id=location.hash.match(/video=([a-f0-9-]+)/i)?.[1];if(id)watch(id)}window.addEventListener("hashchange",openHash);init().then(openHash);
-</script></body></html>
-let counted=false;
-const player=$("watch").querySelector("video");
-player.addEventListener("play",async()=>{
-  if(counted)return;
-  counted=true;
-  const {data,error}=await sb.rpc("increment_video_view",{p_video_id:id});
-  if(error){
-<footer class="site-footer">
+</script>
+
+<footer style="text-align:center;padding:20px;color:#aaa;">
   <p>Created &amp; Developed by <strong>ZULKARNANE SAJAD</strong></p>
   <p>&copy; 2026 ZuliTube. All Rights Reserved.</p>
 </footer>
-    counted=false;
-    say("View counter error: "+error.message);
-    return;
-  }
-  const n=Number(data??(Number(v.views||0)+1));
-  $("watch").querySelector(".meta").textContent=n.toLocaleString()+" views";
-  await load();
-});
+
+</body>
+</html>
+  
