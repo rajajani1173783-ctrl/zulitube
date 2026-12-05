@@ -36,3 +36,18 @@ $("uploadForm").onsubmit=async e=>{e.preventDefault();if(!user){$("uploadMsg").t
 $("searchForm").onsubmit=e=>{e.preventDefault();term=$("searchInput").value.trim();load()};document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;document.querySelectorAll("[data-cat]").forEach(x=>x.classList.toggle("active",x.dataset.cat===cat));load()});
 function openHash(){let id=location.hash.match(/video=([a-f0-9-]+)/i)?.[1];if(id)watch(id)}window.addEventListener("hashchange",openHash);init().then(openHash);
 </script></body></html>
+let counted=false;
+const player=$("watch").querySelector("video");
+player.addEventListener("play",async()=>{
+  if(counted)return;
+  counted=true;
+  const {data,error}=await sb.rpc("increment_video_view",{p_video_id:id});
+  if(error){
+    counted=false;
+    say("View counter error: "+error.message);
+    return;
+  }
+  const n=Number(data??(Number(v.views||0)+1));
+  $("watch").querySelector(".meta").textContent=n.toLocaleString()+" views";
+  await load();
+});
