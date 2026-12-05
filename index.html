@@ -43,6 +43,10 @@ player.addEventListener("play",async()=>{
   counted=true;
   const {data,error}=await sb.rpc("increment_video_view",{p_video_id:id});
   if(error){
+<footer class="site-footer">
+  <p>Created &amp; Developed by <strong>ZULKARNANE SAJAD</strong></p>
+  <p>&copy; 2026 ZuliTube. All Rights Reserved.</p>
+</footer>
     counted=false;
     say("View counter error: "+error.message);
     return;
