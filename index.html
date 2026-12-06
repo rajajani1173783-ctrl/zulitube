@@ -167,12 +167,92 @@ async function getMyChannel(){if(!user){openAuth();return}const {data,error}=awa
 function fillChannel(c){$("channelName").value=c.channel_name||"";$("channelHandle").value=c.handle||"";$("channelDescription").value=c.description||"";$("channelAvatar").value=c.avatar_url||"";$("channelBanner").value=c.banner_url||""}
 $("navYou").onclick=getMyChannel;
 $("channelForm").onsubmit=async e=>{e.preventDefault();if(!user){openAuth();return}const payload={user_id:user.id,channel_name:$("channelName").value.trim(),handle:$("channelHandle").value.trim().replace(/^@/,""),description:$("channelDescription").value.trim(),avatar_url:$("channelAvatar").value.trim()||null,banner_url:$("channelBanner").value.trim()||null};let r=currentChannel?await sb.from("channels").update(payload).eq("id",currentChannel.id).select().single():await sb.from("channels").insert(payload).select().single();if(r.error){$("channelMsg").textContent=r.error.message;return}currentChannel=r.data;show("channelModal",false);await showChannel(r.data.id)};
-async function showChannel(id){const {data:c,error}=await sb.from("channels").select("*").eq("id",id).maybeSingle();if(error||!c){say(error?.message||"Channel not found");return}currentChannel=c;page("channel");const [subs,vids]=await Promise.all([sb.from("subscriptions").select("subscriber_id",{count:"exact",head:true}).eq("channel_id",id),sb.from("videos").select("id,title,thumbnail_url,views").eq("channel_id",id).eq("visibility","public").order("created_at",{ascending:false})]);const own=user&&c.user_id===user.id;$("channelPage").innerHTML=`<img class="channel-banner" src="${esc(c.banner_url||"")}" alt="Channel banner"><div class="channel-head"><img class="avatar" src="${esc(c.avatar_url||"")}" alt=""><div><div class="channel-name">${esc(c.channel_name)}</div><div class="meta">@${esc(c.handle)} · ${Number(subs.count||0).toLocaleString()} subscribers</div><p>${esc(c.description||"")}</p></div><div class="actions">${own?'<button id="editChannel">Edit channel</button>':'<button id="subscribeBtn" class="primary">Subscribe</button>'}</div></div><h3>Videos</h3><div class="grid" id="channelVideos"></div>`;
- if(own)$("editChannel").onclick=()=>{fillChannel(c);show("channelModal")};else $("subscribeBtn").onclick=()=>subscribe(id);
- $("channelVideos").innerHTML=(vids.data||[]).map(v=>`<article class="video-card" data-id="${esc(v.id)}"><img class="thumb" src="${esc(v.thumbnail_url||"")}" alt=""><div class="video-title">${esc(v.title)}</div><div class="meta">${Number(v.views||0)} views</div></article>`).join("")||'<div class="empty">No videos uploaded yet.</div>';
- $("channelVideos").querySelectorAll(".video-card").forEach(el=>el.onclick=()=>watchVideo(el.dataset.id));
-                               
-async function subscribe(id){if(!user){openAuth();return}const {data,error}=await sb.from("subscriptions").select("channel_id").eq("subscriber_id",user.id).eq("channel_id",id).maybeSingle();if(error){say(error.message);return}const r=data?await sb.from("subscriptions").delete().eq("subscriber_id",user.id).eq("channel_id",id):await sb.from("subscriptions").insert({subscriber_id:user.id,channel_id:id,notifications_enabled:true});if(r.error)say(r.error.message);else showChannel(id)}
+
+async function showChannel(id){
+ const {data:c,error}=await sb.from("channels").select("*").eq("id",id).maybeSingle();
+
+ if(error||!c){
+  say(error?.message||"Channel not found");
+  return;
+ }
+
+ currentChannel=c;
+ page("channel");
+
+ const [subs,vids]=await Promise.all([
+  sb.from("subscriptions").select("subscriber_id",{count:"exact",head:true}).eq("channel_id",id),
+  sb.from("videos").select("id,title,thumbnail_url,views").eq("channel_id",id).eq("visibility","public").order("created_at",{ascending:false})
+ ]);
+
+ const own=user&&c.user_id===user.id;
+
+ $("channelPage").innerHTML=`
+ <img class="channel-banner" src="${esc(c.banner_url||"")}" alt="Channel banner">
+ <div class="channel-head">
+  <img class="avatar" src="${esc(c.avatar_url||"")}" alt="">
+  <div>
+   <div class="channel-name">${esc(c.channel_name)}</div>
+   <div class="meta">@${esc(c.handle)} · ${Number(subs.count||0).toLocaleString()} subscribers</div>
+   <p>${esc(c.description||"")}</p>
+  </div>
+  <div class="actions">
+   ${own?'<button id="editChannel">Edit channel</button>':'<button id="subscribeBtn" class="primary">Subscribe</button>'}
+  </div>
+ </div>
+ <h3>Videos</h3>
+ <div class="grid" id="channelVideos"></div>`;
+
+ if(own){
+  $("editChannel").onclick=()=>{
+   fillChannel(c);
+   show("channelModal");
+  };
+ }else{
+  $("subscribeBtn").onclick=()=>subscribe(id);
+ }
+
+ $("channelVideos").innerHTML=(vids.data||[]).map(v=>`
+  <article class="video-card" data-id="${esc(v.id)}">
+   <img class="thumb" src="${esc(v.thumbnail_url||"")}" alt="">
+   <div class="video-title">${esc(v.title)}</div>
+   <div class="meta">${Number(v.views||0)} views</div>
+  </article>
+ `).join("")||'<div class="empty">No videos uploaded yet.</div>';
+
+ $("channelVideos").querySelectorAll(".video-card").forEach(el=>{
+  el.onclick=()=>watchVideo(el.dataset.id);
+ });
+}
+
+async function subscribe(id){
+ if(!user){
+  openAuth();
+  return;
+ }
+
+ const {data,error}=await sb.from("subscriptions")
+  .select("channel_id")
+  .eq("subscriber_id",user.id)
+  .eq("channel_id",id)
+  .maybeSingle();
+
+ if(error){
+  say(error.message);
+  return;
+ }
+
+ const r=data
+  ?await sb.from("subscriptions").delete().eq("subscriber_id",user.id).eq("channel_id",id)
+  :await sb.from("subscriptions").insert({
+    subscriber_id:user.id,
+    channel_id:id,
+    notifications_enabled:true
+   });
+
+ if(r.error)say(r.error.message);
+ else showChannel(id);
+}
+ 
 $("navHome").onclick=()=>{page("home");loadVideos()};
 $("navSubs").onclick=async()=>{if(!user){openAuth();return}const {data,error}=await sb.from("subscriptions").select("channel_id").eq("subscriber_id",user.id);if(error){say(error.message);return}const ids=(data||[]).map(x=>x.channel_id);if(!ids.length){say("You have not subscribed to any channels yet.");return}const {data:chs,error:ce}=await sb.from("videos").select("id,title,thumbnail_url,views,created_at").in("channel_id",ids).eq("visibility","public").order("created_at",{ascending:false});if(ce){say(ce.message);return}videosCache=chs||[];category="All";renderVideos();page("home")};
 async function openHash(){const hash=location.hash;if(hash.startsWith("#video=")){const id=decodeURIComponent(hash.slice(7));await loadVideos();watchVideo(id)}else if(hash.startsWith("#channel=")){showChannel(decodeURIComponent(hash.slice(9)))}}
