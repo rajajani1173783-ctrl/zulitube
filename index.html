@@ -264,22 +264,47 @@ async function subscribe(id){
  page("home");
  renderVideos();
 };
-.bottom{
-display:flex!important;
-position:fixed;
-bottom:0;
-left:0;
-right:0;
-background:#171717;
-z-index:9999;
-justify-content:space-around;
-padding:8px 2px;
-}
+
+$("navShorts").onclick=()=>{
+ category="Shorts";
+ $("toolbar").querySelectorAll("button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.category==="Shorts");
+ });
+ page("home");
+ renderVideos();
+};
+
 $("navCreate").textContent="＋ Upload";
 $("navHome").onclick=()=>{page("home");loadVideos()};
-$("navSubs").onclick=async()=>{if(!user){openAuth();return}const {data,error}=await sb.from("subscriptions").select("channel_id").eq("subscriber_id",user.id);if(error){say(error.message);return}const ids=(data||[]).map(x=>x.channel_id);if(!ids.length){say("You have not subscribed to any channels yet.");return}const {data:chs,error:ce}=await sb.from("videos").select("id,title,thumbnail_url,views,created_at").in("channel_id",ids).eq("visibility","public").order("created_at",{ascending:false});if(ce){say(ce.message);return}videosCache=chs||[];category="All";renderVideos();page("home")};
-async function openHash(){const hash=location.hash;if(hash.startsWith("#video=")){const id=decodeURIComponent(hash.slice(7));await loadVideos();watchVideo(id)}else if(hash.startsWith("#channel=")){showChannel(decodeURIComponent(hash.slice(9)))}}
-init().then(openHash).catch(e=>{console.error(e);$("videoGrid").innerHTML='<div class="empty">Could not start ZuliTube. Check your internet connection and Supabase settings.</div>'});
+$("navSubs").onclick=async()=>{
+ if(!user){openAuth();return}
+ const {data,error}=await sb.from("subscriptions").select("channel_id").eq("subscriber_id",user.id);
+ if(error){say(error.message);return}
+ const ids=(data||[]).map(x=>x.channel_id);
+ if(!ids.length){say("You have not subscribed to any channels yet.");return}
+ const {data:chs,error:ce}=await sb.from("videos").select("id,title,thumbnail_url,views,created_at").in("channel_id",ids).eq("visibility","public").order("created_at",{ascending:false});
+ if(ce){say(ce.message);return}
+ videosCache=chs||[];
+ category="All";
+ renderVideos();
+ page("home")
+};
+async function openHash(){
+ const hash=location.hash;
+ if(hash.startsWith("#video=")){
+  const id=decodeURIComponent(hash.slice(7));
+  await loadVideos();
+  watchVideo(id)
+ }else if(hash.startsWith("#channel=")){
+  showChannel(decodeURIComponent(hash.slice(9)))
+ }
+}
+init().then(openHash).catch(e=>{
+ console.error(e);
+ $("videoGrid").innerHTML='<div class="empty">Could not start ZuliTube. Check your internet connection and Supabase settings.</div>'
+});
 </script>
 </body>
 </html>
+
+
