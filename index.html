@@ -20,7 +20,25 @@ main{max-width:1400px;margin:auto;padding:18px}.toolbar{display:flex;gap:8px;fle
 .modal{display:none;position:fixed;inset:0;background:#000b;z-index:20;align-items:center;justify-content:center;padding:15px}.modal.show{display:flex}.dialog{width:min(520px,100%);max-height:90vh;overflow:auto;background:#202020;border:1px solid #444;border-radius:16px;padding:20px}.dialog h2{margin-top:0}.field{margin:12px 0}.field label{display:block;margin-bottom:6px;color:#ddd}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.close{float:right}.notice{margin:10px 0;color:#ffd36a;min-height:18px}.hidden{display:none!important}
 #watchArea{max-width:1000px;margin:auto}.player{width:100%;max-height:65vh;background:#000;border-radius:12px}.watch-title{font-size:21px;font-weight:700;margin:12px 0}.watch-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.comment{border-bottom:1px solid var(--line);padding:10px 0}.channel-banner{width:100%;height:150px;object-fit:cover;background:#333;border-radius:12px}.channel-head{display:flex;gap:15px;align-items:center;margin:15px 0;flex-wrap:wrap}.avatar{width:76px;height:76px;border-radius:50%;object-fit:cover;background:#333}.channel-name{font-size:22px;font-weight:bold}
 footer{text-align:center;color:#888;padding:30px 12px;font-size:13px}
-.bottom{display:none}
+.bottom{
+display:flex!important;
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+background:#171717;
+border-top:1px solid #303030;
+z-index:9999;
+justify-content:space-around;
+padding:8px 2px;
+}
+.bottom button{
+background:none;
+border-radius:8px;
+padding:7px 9px;
+font-size:12px;
+}
+body{padding-bottom:65px}
 @media(max-width:600px){header{padding:0 10px}.logo{font-size:19px}.search{max-width:none}.search input{padding:9px}main{padding:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 9px}.video-title{font-size:14px}.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#171717;border-top:1px solid var(--line);z-index:8;justify-content:space-around;padding:8px 2px}.bottom button{background:none;border-radius:8px;padding:7px 9px;font-size:12px}body{padding-bottom:60px}}
 </style>
 </head>
